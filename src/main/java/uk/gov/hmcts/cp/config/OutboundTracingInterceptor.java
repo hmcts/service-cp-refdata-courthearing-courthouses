@@ -1,0 +1,40 @@
+package uk.gov.hmcts.cp.config;
+
+import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
+import org.springframework.http.HttpRequest;
+import org.springframework.http.client.ClientHttpRequestExecution;
+import org.springframework.http.client.ClientHttpRequestInterceptor;
+import org.springframework.http.client.ClientHttpResponse;
+import org.springframework.stereotype.Component;
+import uk.gov.hmcts.cp.filters.tracing.UUIDService;
+
+import java.io.IOException;
+
+import static uk.gov.hmcts.cp.filters.tracing.TracingFilter.CORRELATION_ID_KEY;
+
+@Component
+@Slf4j
+public class OutboundTracingInterceptor implements ClientHttpRequestInterceptor {
+
+    private final UUIDService uuidService;
+
+    public OutboundTracingInterceptor(final UUIDService uuidService) {
+        this.uuidService = uuidService;
+    }
+
+    @Override
+    public ClientHttpResponse intercept(final HttpRequest request,
+                                        final byte[] body,
+                                        final ClientHttpRequestExecution execution) throws IOException {
+        String correlationId = MDC.get(CORRELATION_ID_KEY);
+        if (correlationId == null || correlationId.isBlank()) {
+            correlationId = uuidService.randomString();
+            MDC.put(CORRELATION_ID_KEY, correlationId);
+            log.info("No X-Correlation-Id in MDC for outbound call to {}, generated {}",
+                request.getURI(), correlationId);
+        }
+        request.getHeaders().set(CORRELATION_ID_KEY, correlationId);
+        return execution.execute(request, body);
+    }
+}

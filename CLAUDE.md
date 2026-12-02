@@ -21,8 +21,9 @@ uk.gov.hmcts.cp/
   clients/
     CourtHousesClient                       RestTemplate → CP backend for both house and room lookups
   config/
-    AppConfig                               @Bean RestTemplate
+    AppConfig                               @Bean RestTemplate from RestTemplateBuilder, with OutboundTracingInterceptor
     AppPropertiesBackend                    @Value CP_BACKEND_URL
+    OutboundTracingInterceptor              Adds X-Correlation-Id from MDC to every backend call
     AuthProperties                          @Value auth.*; fails startup on incomplete/non-enforcing config
     EntraAuthConfig                         @Bean cached, rate-limited JWKSource
   controllers/
@@ -33,7 +34,8 @@ uk.gov.hmcts.cp/
   domain/
     CourtResponse                           Internal DTO mapping backend court house/room response
   filters/
-    TracingFilter                           Reads/generates X-Correlation-Id; propagates via MDC
+    tracing/TracingFilter                   Correlation ID filter; also puts applicationName in MDC
+    tracing/UUIDService                     Generates correlation IDs
     auth/EntraAuthenticationFilter          Validates Entra app-only tokens; ordered after TracingFilter
   mappers/
     CourtHouseMapper                        Maps CourtResponse domain DTO to API response models
@@ -67,7 +69,7 @@ uk.gov.hmcts.cp/
 - **No WireMock in docker-compose**: This repo uses a `.env` file for local environment configuration rather than WireMock stubs. Configure `CP_BACKEND_URL` to point at a real or mocked backend.
 - **CJSCPPUID header**: `CourtHousesClient` sets `CJSCPPUID` on every backend request.
 - **Token validation is enumerated, not prefix-matched**: `ExemptPathPolicy` holds an exact-match list; `ExemptPathPolicyTest` enumerates the OpenAPI contract so a new endpoint fails the build until classified. See `docs/Authentication.md`.
-- **Filter order is load-bearing**: `TracingFilter` is `LOWEST_PRECEDENCE - 20` and `EntraAuthenticationFilter` `- 10`, so auth-failure logs still carry the trace id.
+- **Filter order is load-bearing**: `TracingFilter` is `HIGHEST_PRECEDENCE` and `EntraAuthenticationFilter` `LOWEST_PRECEDENCE - 10`, so auth rejections still carry the correlation ID.
 
 ## Debugging
 

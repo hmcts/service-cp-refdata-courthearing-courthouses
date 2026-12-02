@@ -109,12 +109,12 @@ class AuthenticationIntegrationTest extends IntegrationTestBase {
 
     @Test
     @DisplayName("TracingFilter still runs first, so a rejection is traceable")
-    void rejection_still_carries_the_trace_id_from_the_request() throws Exception {
+    void rejection_still_carries_the_correlation_id_from_the_request() throws Exception {
         // TracingFilter sets the response header before delegating, so the header is only present
         // on a 401 if it ran ahead of the auth filter.
-        mockMvc.perform(get(COURT_URL).header("traceId", "1234-1234"))
+        mockMvc.perform(get(COURT_URL).header("X-Correlation-Id", "1234-1234"))
             .andExpect(status().isUnauthorized())
-            .andExpect(header().string("traceId", "1234-1234"));
+            .andExpect(header().string("X-Correlation-Id", "1234-1234"));
     }
 
     @Test
