@@ -35,7 +35,7 @@ class CourtHousesControllerTest {
     void getCourthouseByCourtIdShouldReturnResultsWithOkStatus() {
         when(courtHousesService.getCourtHouseByCourtId(courtId)).thenReturn(response);
 
-        ResponseEntity<CourtHouseResponse> responseEntity = courtHousesController.getCourthouseByCourtId(courtId);
+        ResponseEntity<CourtHouseResponse> responseEntity = courtHousesController.getCourthouseByCourtId(courtId, null);
 
         assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
         assertThat(responseEntity.getBody()).isEqualTo(response);
@@ -47,7 +47,8 @@ class CourtHousesControllerTest {
 
         ResponseEntity<CourtHouseResponse> responseEntity = courtRoomsController.getCourthouseByCourtIdAndCourtRoomId(
             courtId,
-            courtRoomId
+            courtRoomId,
+            null
         );
 
         assertEquals(HttpStatus.OK, responseEntity.getStatusCode());

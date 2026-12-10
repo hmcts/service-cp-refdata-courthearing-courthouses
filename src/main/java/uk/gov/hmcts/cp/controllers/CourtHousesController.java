@@ -21,11 +21,10 @@ public class CourtHousesController implements CourtHouseApi {
     }
 
     @Override
-    public ResponseEntity<CourtHouseResponse> getCourthouseByCourtId(final UUID courtId) {
+    public ResponseEntity<CourtHouseResponse> getCourthouseByCourtId(final UUID courtId, final String xCorrelationId) {
         log.info("courtId is : {}", courtId);
-        final CourtHouseResponse courtHouseResponse = courtHousesService.getCourtHouseByCourtId(courtId);
         return ResponseEntity.ok()
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(courtHouseResponse);
+                .body(courtHousesService.getCourtHouseByCourtId(courtId));
     }
 }
