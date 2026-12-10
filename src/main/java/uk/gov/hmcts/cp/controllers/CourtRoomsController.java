@@ -22,7 +22,8 @@ public class CourtRoomsController implements CourtRoomApi {
 
     @Override
     public ResponseEntity<CourtHouseResponse> getCourthouseByCourtIdAndCourtRoomId(final UUID courtId,
-                                                                                   final UUID courtRoomId) {
+                                                                                   final UUID courtRoomId,
+                                                                                   final String xCorrelationId) {
         log.info("courtId is : {} and courtRoomId : {} ", courtId, courtRoomId);
         final CourtHouseResponse courtHouseResponse = courtHousesService.getCourthouseByCourtIdAndCourtRoomId(courtId, courtRoomId);
         return ResponseEntity.ok()
