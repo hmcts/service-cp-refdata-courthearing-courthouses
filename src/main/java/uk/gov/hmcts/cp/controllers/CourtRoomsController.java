@@ -25,9 +25,8 @@ public class CourtRoomsController implements CourtRoomApi {
                                                                                    final UUID courtRoomId,
                                                                                    final String xCorrelationId) {
         log.info("courtId is : {} and courtRoomId : {} ", courtId, courtRoomId);
-        final CourtHouseResponse courtHouseResponse = courtHousesService.getCourthouseByCourtIdAndCourtRoomId(courtId, courtRoomId);
         return ResponseEntity.ok()
             .contentType(MediaType.APPLICATION_JSON)
-            .body(courtHouseResponse);
+            .body(courtHousesService.getCourthouseByCourtIdAndCourtRoomId(courtId, courtRoomId));
     }
 }
